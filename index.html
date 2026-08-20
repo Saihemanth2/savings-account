@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cash In / Cash Out - Sri Laxmi Engineering Center</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f2f4f7;
+    color:#222;
+}
+
+.header{
+    background:linear-gradient(135deg,#b8860b,#ffd700);
+    color:white;
+    padding:20px 15px;
+    text-align:center;
+}
+
+.header h1{
+    font-size:24px;
+}
+
+.header p{
+    margin-top:5px;
+    font-size:14px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    padding:15px;
+}
+
+.balance-card{
+    background:#111;
+    color:white;
+    border-radius:15px;
+    padding:22px;
+    text-align:center;
+    margin-bottom:15px;
+    box-shadow:0 4px 12px #bbb;
+}
+
+.balance-card small{
+    color:#ccc;
+}
+
+.balance{
+    font-size:34px;
+    font-weight:bold;
+    margin-top:8px;
+}
+
+.summary{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:15px;
+}
+
+.summary-card{
+    background:white;
+    padding:18px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 8px #ddd;
+}
+
+.summary-card h3{
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+.cash-in{
+    color:#16803c;
+}
+
+.cash-out{
+    color:#d62828;
+}
+
+.form-card{
+    background:white;
+    padding:18px;
+    border-radius:12px;
+    box-shadow:0 2px 8px #ddd;
+    margin-bottom:15px;
+}
+
+.form-card h2{
+    margin-bottom:15px;
+    font-size:20px;
+}
+
+label{
+    display:block;
+    margin:10px 0 5px;
+    font-weight:bold;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:16px;
+}
+
+textarea{
+    resize:none;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:15px;
+}
+
+button{
+    border:0;
+    padding:13px;
+    border-radius:8px;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.btn-in{
+    background:#16803c;
+}
+
+.btn-out{
+    background:#d62828;
+}
+
+.btn-clear{
+    background:#555;
+    width:100%;
+    margin-top:10px;
+}
+
+.history{
+    background:white;
+    padding:18px;
+    border-radius:12px;
+    box-shadow:0 2px 8px #ddd;
+}
+
+.history h2{
+    margin-bottom:12px;
+}
+
+.transaction{
+    border-bottom:1px solid #ddd;
+    padding:12px 0;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.transaction:last-child{
+    border-bottom:0;
+}
+
+.transaction small{
+    color:#777;
+}
+
+.amount-in{
+    color:#16803c;
+    font-weight:bold;
+}
+
+.amount-out{
+    color:#d62828;
+    font-weight:bold;
+}
+
+.empty{
+    text-align:center;
+    color:#888;
+    padding:20px;
+}
+
+.footer{
+    text-align:center;
+    padding:20px;
+    color:#777;
+    font-size:13px;
+}
+
+@media(max-width:480px){
+    .header h1{
+        font-size:20px;
+    }
+
+    .balance{
+        font-size:28px;
+    }
+
+    .summary-card{
+        padding:14px 8px;
+    }
+
+    .transaction{
+        font-size:14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>💰 Sri Laxmi Engineering Center</h1>
+    <p>Cash In / Cash Out Management</p>
+</div>
+
+<div class="container">
+
+    <!-- BALANCE -->
+    <div class="balance-card">
+        <small>Current Cash Balance</small>
+        <div class="balance" id="balance">₹0.00</div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary">
+
+        <div class="summary-card">
+            <h3>💚 Cash In</h3>
+            <div class="cash-in" id="totalIn">₹0.00</div>
+        </div>
+
+        <div class="summary-card">
+            <h3>❤️ Cash Out</h3>
+            <div class="cash-out" id="totalOut">₹0.00</div>
+        </div>
+
+    </div>
+
+    <!-- FORM -->
+    <div class="form-card">
+
+        <h2>➕ Add Transaction</h2>
+
+        <label>Amount ₹</label>
+        <input
+            type="number"
+            id="amount"
+            placeholder="Enter amount"
+            min="0"
+            step="0.01"
+        >
+
+        <label>Description</label>
+        <input
+            type="text"
+            id="description"
+            placeholder="Example: Customer payment"
+        >
+
+        <label>Date</label>
+        <input type="date" id="date">
+
+        <div class="buttons">
+            <button class="btn-in" onclick="addCash('in')">
+                💚 CASH IN
+            </button>
+
+            <button class="btn-out" onclick="addCash('out')">
+                ❤️ CASH OUT
+            </button>
+        </div>
+
+        <button class="btn-clear" onclick="clearAll()">
+            🗑 Clear All Transactions
+        </button>
+
+    </div>
+
+    <!-- HISTORY -->
+    <div class="history">
+
+        <h2>📋 Cash History</h2>
+
+        <div id="history"></div>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    © 2026 Sri Laxmi Engineering Center
+</div>
+
+
+<script>
+
+let transactions =
+    JSON.parse(localStorage.getItem("cashTransactions")) || [];
+
+// Today's date
+document.getElementById("date").value =
+    new Date().toISOString().split("T")[0];
+
+
+// ADD CASH
+function addCash(type){
+
+    const amount =
+        parseFloat(document.getElementById("amount").value);
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    const date =
+        document.getElementById("date").value;
+
+    if(!amount || amount <= 0){
+        alert("Please enter a valid amount.");
+        return;
+    }
+
+    if(!description){
+        alert("Please enter description.");
+        return;
+    }
+
+    if(!date){
+        alert("Please select date.");
+        return;
+    }
+
+    const transaction = {
+        id: Date.now(),
+        type: type,
+        amount: amount,
+        description: description,
+        date: date
+    };
+
+    transactions.push(transaction);
+
+    saveData();
+
+    document.getElementById("amount").value = "";
+    document.getElementById("description").value = "";
+
+    updateDisplay();
+}
+
+
+// SAVE
+function saveData(){
+
+    localStorage.setItem(
+        "cashTransactions",
+        JSON.stringify(transactions)
+    );
+
+}
+
+
+// DISPLAY
+function updateDisplay(){
+
+    let totalIn = 0;
+    let totalOut = 0;
+
+    transactions.forEach(t => {
+
+        if(t.type === "in"){
+            totalIn += t.amount;
+        }else{
+            totalOut += t.amount;
+        }
+
+    });
+
+    const balance = totalIn - totalOut;
+
+    document.getElementById("totalIn").innerText =
+        formatMoney(totalIn);
+
+    document.getElementById("totalOut").innerText =
+        formatMoney(totalOut);
+
+    document.getElementById("balance").innerText =
+        formatMoney(balance);
+
+
+    const history =
+        document.getElementById("history");
+
+    if(transactions.length === 0){
+
+        history.innerHTML =
+            `<div class="empty">
+                No transactions yet
+            </div>`;
+
+        return;
+    }
+
+
+    history.innerHTML = "";
+
+    [...transactions]
+    .reverse()
+    .forEach(t => {
+
+        const div =
+            document.createElement("div");
+
+        div.className = "transaction";
+
+        const sign =
+            t.type === "in" ? "+" : "-";
+
+        const className =
+            t.type === "in"
+            ? "amount-in"
+            : "amount-out";
+
+        const label =
+            t.type === "in"
+            ? "Cash In"
+            : "Cash Out";
+
+        div.innerHTML = `
+
+            <div>
+                <strong>${label}</strong><br>
+
+                <span>${escapeHTML(t.description)}</span><br>
+
+                <small>${t.date}</small>
+            </div>
+
+            <div class="${className}">
+                ${sign}${formatMoney(t.amount)}
+            </div>
+
+        `;
+
+        history.appendChild(div);
+
+    });
+
+}
+
+
+// MONEY FORMAT
+function formatMoney(amount){
+
+    return "₹" + amount.toLocaleString("en-IN", {
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+
+}
+
+
+// SECURITY
+function escapeHTML(text){
+
+    const div = document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+
+}
+
+
+// CLEAR ALL
+function clearAll(){
+
+    if(transactions.length === 0){
+        return;
+    }
+
+    const confirmDelete =
+        confirm(
+            "Are you sure you want to delete all cash transactions?"
+        );
+
+    if(confirmDelete){
+
+        transactions = [];
+
+        localStorage.removeItem("cashTransactions");
+
+        updateDisplay();
+    }
+
+}
+
+
+// INITIAL LOAD
+updateDisplay();
+
+</script>
+
+</body>
+</html>
